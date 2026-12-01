@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Informática</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101b3a, #263b78);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    color: #1e293b;
+    width: 100%;
+    max-width: 700px;
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.3);
+}
+
+h1 { text-align: center; color: #4f46e5; }
+.subtitle { text-align: center; color: #64748b; }
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: #4f46e5;
+}
+
+.bar {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.progress {
+    height: 100%;
+    background: #6366f1;
+    width: 0%;
+    transition: width .3s;
+}
+
+.question {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.options {
+    display: grid;
+    gap: 12px;
+}
+
+.option {
+    padding: 15px;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #1e293b;
+    font-size: 16px;
+    text-align: left;
+    transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+    background: #eef2ff;
+    border-color: #6366f1;
+    transform: translateY(-2px);
+}
+
+.option:disabled { cursor: default; }
+
+.correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+}
+
+.wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+}
+
+.feedback {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    display: none;
+    line-height: 1.5;
+}
+
+.btn {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.btn:hover { background: #4338ca; }
+
+.result {
+    text-align: center;
+    display: none;
+}
+
+.result h2 { font-size: 30px; color: #4f46e5; }
+
+.small { color: #64748b; font-size: 14px; }
+
+@media(max-width: 500px) {
+    .card { padding: 20px; }
+    .question { font-size: 19px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div id="quiz">
+
+        <h1>💻 Quiz de Informática</h1>
+        <p class="subtitle">Google Apresentações e Google Planilhas</p>
+
+        <div class="top">
+            <span id="counter">Questão 1/10</span>
+            <span id="score">Pontos: 0</span>
+        </div>
+
+        <div class="bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div id="question" class="question"></div>
+        <div id="options" class="options"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <button class="btn" id="next" onclick="nextQuestion()" style="display:none">
+            Próxima questão →
+        </button>
+
+    </div>
+
+    <div id="result" class="result">
+        <h1>🏆 Quiz concluído!</h1>
+        <h2 id="finalScore"></h2>
+        <p id="message"></p>
+        <button class="btn" onclick="restart()">🔄 Jogar novamente</button>
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q: "1. Qual é a principal finalidade do Google Apresentações?",
+options: [
+"Editar vídeos profissionais",
+"Criar apresentações de slides",
+"Gerenciar bancos de dados",
+"Programar aplicativos"
+],
+answer: 1,
+explanation: "O Google Apresentações permite criar e editar apresentações com textos, imagens, gráficos e outros elementos."
+},
+
+{
+q: "2. O que são temas no Google Apresentações?",
+options: [
+"Modelos visuais que ajudam a organizar e estilizar os slides",
+"Arquivos para apagar slides",
+"Ferramentas exclusivas de cálculo",
+"Programas para editar áudio"
+],
+answer: 0,
+explanation: "Os temas oferecem padrões de cores, fontes e estilos para manter a apresentação visualmente organizada."
+},
+
+{
+q: "3. Para inserir uma imagem em um slide, podemos utilizar:",
+options: [
+"Somente o teclado",
+"O menu Inserir",
+"Somente o menu Arquivo",
+"Somente o menu Ajuda"
+],
+answer: 1,
+explanation: "O menu Inserir permite adicionar imagens, formas, vídeos, tabelas e outros elementos."
+},
+
+{
+q: "4. Qual recurso permite criar efeitos entre um slide e outro?",
+options: [
+"Filtro",
+"Fórmula",
+"Transição",
+"Classificação"
+],
+answer: 2,
+explanation: "As transições são efeitos visuais que ocorrem durante a passagem entre slides."
+},
+
+{
+q: "5. No Google Planilhas, o que é uma célula?",
+options: [
+"Uma página da internet",
+"Um espaço formado pelo cruzamento de uma linha e uma coluna",
+"Uma imagem",
+"Um tipo de gráfico"
+],
+answer: 1,
+explanation: "Cada célula é identificada pela letra da coluna e pelo número da linha, como A1."
+},
+
+{
+q: "6. Qual fórmula soma os valores das células A1 até A5?",
+options: [
+"=MULT(A1:A5)",
+"=MEDIA(A1:A5)",
+"=SOMA(A1:A5)",
+"=CONTAR(A1:A5)"
+],
+answer: 2,
+explanation: "A função SOMA calcula a soma dos valores de um intervalo de células."
+},
+
+{
+q: "7. Para calcular a média dos valores de B2 até B6, utilizamos:",
+options: [
+"=SOMA(B2:B6)",
+"=MÉDIA(B2:B6)",
+"=MÁXIMO(B2:B6)",
+"=CONT.SE(B2:B6)"
+],
+answer: 1,
+explanation: "A função MÉDIA calcula a média aritmética dos valores de um intervalo."
+},
+
+{
+q: "8. Qual recurso permite representar dados de uma planilha visualmente?",
+options: [
+"Gráficos",
+"Comentários",
+"Histórico",
+"Temas"
+],
+answer: 0,
+explanation: "Gráficos facilitam a visualização, interpretação e comparação de dados."
+},
+
+{
+q: "9. Ao compartilhar um arquivo do Google, qual permissão permite apenas visualizar o conteúdo?",
+options: [
+"Editor",
+"Proprietário",
+"Leitor",
+"Administrador"
+],
+answer: 2,
+explanation: "A permissão Leitor permite visualizar o arquivo sem editar seu conteúdo."
+},
+
+{
+q: "10. Qual é uma vantagem dos aplicativos Google Apresentações e Planilhas?",
+options: [
+"Funcionam somente em computadores sem internet",
+"Permitem colaboração e acesso pela internet",
+"Não permitem compartilhar arquivos",
+"Não salvam alterações"
+],
+answer: 1,
+explanation: "Esses aplicativos permitem colaboração, compartilhamento e acesso aos arquivos pela internet."
+}
+];
+
+let current = 0;
+let points = 0;
+let answered = false;
+
+function loadQuestion() {
+
+    answered = false;
+
+    const q = questions[current];
+
+    document.getElementById("counter").textContent =
+        `Questão ${current + 1}/${questions.length}`;
+
+    document.getElementById("score").textContent =
+        `Pontos: ${points}`;
+
+    document.getElementById("progress").style.width =
+        `${(current / questions.length) * 100}%`;
+
+    document.getElementById("question").textContent = q.q;
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("next").style.display = "none";
+
+    q.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = option;
+
+        button.onclick = () => selectAnswer(index, button);
+
+        options.appendChild(button);
+    });
+}
+
+function selectAnswer(index, button) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const q = questions[current];
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(b => b.disabled = true);
+
+    const feedback = document.getElementById("feedback");
+
+    if (index === q.answer) {
+
+        points++;
+        button.classList.add("correct");
+
+        feedback.style.background = "#dcfce7";
+        feedback.style.color = "#166534";
+        feedback.innerHTML = "✅ <strong>Resposta correta!</strong><br>" +
+            q.explanation;
+
+    } else {
+
+        button.classList.add("wrong");
+        buttons[q.answer].classList.add("correct");
+
+        feedback.style.background = "#fee2e2";
+        feedback.style.color = "#991b1b";
+
+        feedback.innerHTML = "❌ <strong>Resposta incorreta.</strong><br>" +
+            "Resposta correta: <strong>" + q.options[q.answer] +
+            "</strong><br>" + q.explanation;
+    }
+
+    feedback.style.display = "block";
+
+    document.getElementById("score").textContent =
+        `Pontos: ${points}`;
+
+    document.getElementById("next").style.display = "block";
+
+    if (current === questions.length - 1) {
+        document.getElementById("next").textContent = "Ver resultado 🏆";
+    } else {
+        document.getElementById("next").textContent = "Próxima questão →";
+    }
+}
+
+function nextQuestion() {
+
+    current++;
+
+    if (current < questions.length) {
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").textContent =
+        `${points} de ${questions.length} pontos`;
+
+    let message = "";
+
+    if (points === 10) {
+        message = "🌟 Excelente! Você acertou todas as questões!";
+    } else if (points >= 7) {
+        message = "👏 Muito bem! Você demonstrou ótimo conhecimento!";
+    } else if (points >= 5) {
+        message = "👍 Bom resultado! Continue praticando!";
+    } else {
+        message = "📚 Revise os conteúdos e tente novamente!";
+    }
+
+    document.getElementById("message").textContent = message;
+}
+
+function restart() {
+
+    current = 0;
+    points = 0;
+
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
+
+TY  - BOOK
+AU  - Pinto, Jan Erik Mont Gomery
+AU  - Silva, João Moreno Vilas Boas de Souza
+AU  - Rossiter, Sarah Thomaz de Sá
+TI  - Sistemas digitais
+PB  - Editora IFRN
+CY  - Natal
+LA  - Portuguese
+UR  - https://leitor.ead.ifrn.edu.br/info/sistemas-digitais/
+ER  -
